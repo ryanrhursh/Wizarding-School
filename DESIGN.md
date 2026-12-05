@@ -13,7 +13,10 @@ The fantasy is *belonging*: a timetable, a friend group, a favorite seat in the 
 | Platform | Mobile, portrait. Built as a web game (Phaser + Vite) and wrapped with Capacitor for iOS/Android later. |
 | Player | Customizable student (name, house, robe; more later) |
 | Tone | Gentle, whimsical, a little spooky, cozy. Failure is funny, never punishing. |
-| Relationships | The core system. Friends are the reason to come back. |
+| Relationships | The core system. Friends are the reason to come back. **Romance is in** (friendship-first; romance arcs layered on bond tiers). |
+| Scope | Nail the *school* experience first (daily life, classes, friends, clubs, romance). Endgame/graduation is deferred. |
+| Release | Personal/hobby project, not for sale. Relaxes art-license constraints (see ART_PIPELINE.md). |
+| Characters | Visual-novel style: expressive waist-up portraits over backdrops, not animated sprites. Far cheaper and carries emotion. |
 | Session length | Both. The day is 4 slots; autosave at every slot. Quick = 1 slot (~3 min). Long = a whole day or more. |
 | Art | Storybook: watercolor wash, ink outline, paper grain. Pipeline TBD (see below). |
 
@@ -70,7 +73,7 @@ Title + character creator → hub with day/time + friend bonds → Potions stir 
 
 ## Next up
 
-1. Decide the art pipeline and produce one real location + one real character cutout in the target style (the single biggest unknown).
+1. Decide the art pipeline (ART_PIPELINE.md) and produce one real location + one real character cutout in the target style (the single biggest unknown).
 2. Second class + more variety so a week feels different (timetable by weekday).
 3. Friend depth: per-friend schedules, moods, tier-3+ story beats, gifts.
 4. Clubs and a first sports match.
@@ -79,6 +82,6 @@ Title + character creator → hub with day/time + friend bonds → Potions stir 
 
 ## Open questions
 
-- Romance in or out? ("Deep relationships" can mean friendship-first with optional romance later.)
-- Is there an ending/endpoint (graduation after N years), or is it endless?
-- Monetization/release plan, if any (affects the art licensing decision).
+- Ending/endpoint (graduation after N years, or endless)? Deferred until the school loop is solid.
+- Romance shape: who is romanceable, can you pursue several, how explicit/timed are arcs? Needs a pass once there are more than three characters.
+- Art: which generation tool and style references (see ART_PIPELINE.md).

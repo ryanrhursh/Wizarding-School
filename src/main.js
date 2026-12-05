@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Boot } from './scenes/Boot.js';
 import { Title } from './scenes/Title.js';
 import { Hub } from './scenes/Hub.js';
 import { Pick } from './scenes/Pick.js';
@@ -14,5 +15,5 @@ window.__game = new Phaser.Game({
   backgroundColor: '#1c1626',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 2 },
-  scene: [Title, Hub, Pick, Potions],
+  scene: [Boot, Title, Hub, Pick, Potions],
 });

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "art": "node scripts/art-manifest.mjs"
   },
   "dependencies": {
     "phaser": "^4.2.1"

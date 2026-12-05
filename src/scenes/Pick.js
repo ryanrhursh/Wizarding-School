@@ -7,15 +7,26 @@ import { store, advanceSlot, save } from '../state.js';
 // Two-step vignette: choose a companion, choose how to spend the moment, see the result.
 export class Pick extends Phaser.Scene {
   constructor() { super('Pick'); }
-  init(d) { this.act = ACTIVITIES[d.activity]; this.actId = d.activity; this.with = null; }
+  init(d) { this.act = ACTIVITIES[d.activity]; this.actId = d.activity; this.with = null; this.portrait = null; }
   create() {
     frame(this);
     backdrop(this, this.act.backdrop, store.s.slot);
-    this.ui = this.add.container(0, 0);
+    this.ui = this.add.container(0, 0).setDepth(2);
     this.chooseCompanion();
   }
 
-  clear() { this.ui.removeAll(true); }
+  clear() { this.ui.removeAll(true); this.portrait?.destroy(); this.portrait = null; }
+
+  // Visual-novel style: friend portrait above the card, if real art exists (char-<id>-<expr>.png).
+  showPortrait(id, expr = 'neutral') {
+    const key = `char-${id}-${expr}`, fallback = `char-${id}-neutral`;
+    const use = this.textures.exists(key) ? key : this.textures.exists(fallback) ? fallback : null;
+    this.portrait?.destroy(); this.portrait = null;
+    if (!use) return;
+    const img = this.add.image(195, 380, use).setOrigin(0.5, 1);
+    img.setScale(Math.min(330 / img.height, 340 / img.width)).setDepth(1);
+    this.portrait = img;
+  }
   put(o) { this.ui.add(o); return o; }
 
   chooseCompanion() {
@@ -33,6 +44,7 @@ export class Pick extends Phaser.Scene {
   chooseApproach() {
     this.clear();
     const f = FRIENDS[this.with];
+    this.showPortrait(this.with);
     this.put(card(this, 14, 360, 362, 470));
     this.put(txt(this, 30, 378, this.act.intro(f.name), { size: 14, style: 'italic', wrap: 330 }));
     this.put(txt(this, 195, 478, 'What do you do?', { size: 13, align: 'center', ox: 0.5 }));
@@ -54,6 +66,7 @@ export class Pick extends Phaser.Scene {
     if (this.act.skill) s.skills[this.act.skill] = (s.skills[this.act.skill] || 0) + 1;
     const after = tierOf(s.bonds[id]);
     s.log.push(`${this.act.label} with ${f.name}${loved ? ' ♥' : ''}.`);
+    this.lastExpr = loved ? 'happy' : 'neutral';
     this.show(choice.out, [
       loved ? `${f.name} lights up. That was exactly right.` : f.tiers[after],
       after > before ? `✦ ${f.name} is now a ${['', 'Friend', 'Close friend'][after]}.` : '',
@@ -69,6 +82,7 @@ export class Pick extends Phaser.Scene {
 
   show(main, extra) {
     this.clear();
+    if (this.with) this.showPortrait(this.with, this.lastExpr || 'neutral');
     this.put(card(this, 14, 470, 362, 360));
     this.put(txt(this, 30, 490, main, { size: 15, wrap: 330 }));
     this.put(txt(this, 30, 580, extra.join('\n\n'), { size: 14, style: 'italic', wrap: 330, color: '#4a3560' }));

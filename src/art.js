@@ -133,7 +133,19 @@ const KINDS = {
   },
 };
 
+export const TOD_NAMES = ['morning', 'afternoon', 'evening', 'night'];
+
+// Cover-fit a real painted image into the 390x844 logical frame.
+function cover(scene, key) {
+  const img = scene.add.image(195, 422, key);
+  const k = Math.max(390 / img.width, 844 / img.height);
+  return img.setScale(k);
+}
+
 export function backdrop(scene, kind, tod) {
+  // Real art wins: public/art/bg-<kind>-<morning|afternoon|evening|night>.png
+  const real = `bg-${kind}-${TOD_NAMES[tod]}`;
+  if (scene.textures.exists(real)) return cover(scene, real);
   const key = `bg-${kind}-${tod}`;
   if (!scene.textures.exists(key)) {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
