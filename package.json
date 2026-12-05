@@ -10,6 +10,7 @@
     "art": "node scripts/art-manifest.mjs"
   },
   "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.0",
     "phaser": "^4.2.1"
   },
   "devDependencies": {

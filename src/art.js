@@ -1,4 +1,4 @@
-// Procedural "storybook" backdrops: gradient wash, ink outlines, watercolor blotches, paper grain.
+// Procedural placeholder backdrops: painted wash + ink outlines, then pixelated (see pixelate()). Real art in public/art/ replaces these.
 // Placeholder-quality by design; the art direction is what we're testing here.
 const W = 780, H = 1688;
 
@@ -30,6 +30,7 @@ function blotches(ctx, r, n, colors, alpha) {
 }
 
 function inkLine(ctx, r, pts, close = false, fill = null, lw = 5) {
+  lw *= 1.7;
   ctx.beginPath();
   pts.forEach(([x, y], i) => {
     const jx = x + (r() - 0.5) * 4, jy = y + (r() - 0.5) * 4;
@@ -133,6 +134,22 @@ const KINDS = {
   },
 };
 
+// Placeholder look: shrink to a 130x281 grid, posterize with ordered (Bayer) dithering, scale back up with no smoothing.
+const PW = 130, PH = 281, BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function pixelate(src) {
+  const small = document.createElement('canvas'); small.width = PW; small.height = PH;
+  const sc = small.getContext('2d'); sc.imageSmoothingQuality = 'high'; sc.drawImage(src, 0, 0, PW, PH);
+  const img = sc.getImageData(0, 0, PW, PH), d = img.data, L = 10;
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+    const i = (y * PW + x) * 4, t = (BAYER[(y % 4) * 4 + (x % 4)] / 16 - 0.5) * 0.55 * (255 / L);
+    for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, Math.round((d[i + k] + t) / (255 / L)) * (255 / L)));
+  }
+  sc.putImageData(img, 0, 0);
+  const out = document.createElement('canvas'); out.width = PW * 6; out.height = PH * 6;
+  const oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.drawImage(small, 0, 0, out.width, out.height);
+  return out;
+}
+
 export const TOD_NAMES = ['morning', 'afternoon', 'evening', 'night'];
 
 // Cover-fit a real painted image into the 390x844 logical frame.
@@ -153,14 +170,9 @@ export function backdrop(scene, kind, tod) {
     wash(ctx, tod);
     KINDS[kind](ctx, r, tod);
     blotches(ctx, r, 22, tod === 3 ? ['#6a5acd', '#2a4a7a', '#8a5a9a'] : ['#e8a07a', '#9fc8a8', '#c9b0e0', '#f5d78a'], 0.22);
-    // paper grain
-    const img = ctx.getImageData(0, 0, W, H), d = img.data;
-    for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * 20; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-    ctx.putImageData(img, 0, 0);
-    // vignette
-    const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75);
-    v.addColorStop(0, '#00000000'); v.addColorStop(1, '#1c162655'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
-    scene.textures.addCanvas(key, cv);
+    const px = pixelate(cv);
+    scene.textures.addCanvas(key, px);
+
   }
   return scene.add.image(0, 0, key).setOrigin(0).setDisplaySize(390, 844);
 }

@@ -1,50 +1,39 @@
-# Art pipeline
+# Art pipeline (pixel art)
 
-The game loads real art from `public/art/` and falls back to procedural placeholders for anything missing,
-so you can replace art one image at a time. After adding files run `npm run art` (rebuilds `public/art/manifest.json`).
+The game loads real art from `public/art/` and falls back to procedural pixel placeholders for anything missing,
+so you can replace art one image at a time. After adding files run `npm run art` (rebuilds `public/art/manifest.json`), then reload.
 
 ## File naming (this is the whole contract)
 
 | Kind | Filename | Notes |
 |---|---|---|
 | Backdrop | `bg-<place>-<time>.png` | place: `title` `dorm` `classroom` `library` `grounds` `hall`; time: `morning` `afternoon` `evening` `night` |
-| Friend portrait | `char-<id>-<expression>.png` | id: `wren` `bram` `odalys`; expression: `neutral` `happy` (more later: `shy` `surprised` `sad`). Transparent PNG. |
+| Character sprite | `char-<id>-<expression>.png` | id: `wren` `bram` `odalys` `quill`; expression: `neutral` (required) and optionally `happy`. **Full body, standing, transparent background.** |
+| Player sprite (optional) | `char-player<0-3>-neutral.png` | one per robe colour in the creator (0 purple, 1 green, 2 red, 3 blue) |
 
-Backdrops: portrait **9:16** (e.g. 1080x1920). Keep the top ~20% and bottom ~45% calm and low-detail, since UI cards sit there.
-Portraits: transparent PNG, waist-up, ~1000 px tall, centered, same eye line for every character.
+**Backdrops:** portrait **9:16** (e.g. 1080x1920). Landscape images do not work: the game is portrait, and cropping a landscape scene loses most of it.
+Composition: keep the top ~20% calm (HUD sits there), put the **floor line about 62-68% down** (characters stand there), keep the bottom ~30% calm (dialogue cards sit there).
+**Sprites:** transparent PNG, one character, full body, centered, feet at the bottom edge, ~600+ px tall. Same scale/proportions for every character so they look like one cast.
 
-## First 13 images to make (everything the slice currently shows)
+## Already in
+- `char-quill-neutral.png` (Professor Quill, shown in the Potions intro)
 
+## Next 12 to make
 Backdrops (7): `bg-title-night`, `bg-dorm-morning`, `bg-dorm-night`, `bg-grounds-afternoon`, `bg-hall-evening`, `bg-classroom-morning`, `bg-library-afternoon`
-Portraits (6): `char-{wren,bram,odalys}-{neutral,happy}`
+Sprites (5): `char-wren-neutral`, `char-bram-neutral`, `char-odalys-neutral`, plus `char-wren-happy` / `char-bram-happy` (optional)
 
 ## Workflow that keeps one consistent look
 
-1. **Write a style bible once** and reuse it verbatim on every prompt. Starting point:
-   > storybook illustration, soft watercolor and gouache, visible paper grain, loose ink outlines, warm muted palette,
-   > cozy and slightly spooky, whimsical, children's book picture, gentle lighting
-2. **Collect 3-5 reference images** you love in that style and attach them as style references on every generation.
-3. **Backdrops:** generate each place once, then make the other times of day by *editing that image* ("same room, now night, lit by candles")
-   rather than re-rolling from scratch. That keeps the composition identical. Add "empty center-bottom for dialogue UI" to the prompt.
-4. **Characters:** generate one hero image per character (character sheet / full portrait on a plain flat background),
-   then produce expressions by editing *that* image ("same character, smiling") so the face stays the same.
-   Remove the background (a tool's built-in cut-out, or the open-source `rembg`) and export a transparent PNG.
-5. Drop files in `public/art/`, run `npm run art`, `npm run dev`, look at it on your phone.
+1. **Reuse your style references.** Attach the Professor Quill sprite and the potions-classroom scene to every generation as the style reference, and reuse the same style wording.
+2. **Backdrops:** ask explicitly for "tall portrait, 9:16 orientation", and describe where the floor is and that the top and bottom are calm/empty.
+   Make other times of day by *editing* the same image ("same room, now night, candlelight") so the layout stays identical.
+3. **Characters:** one hero image per character in the same tool, full body, standing, flat plain background (a single solid colour).
+   Make the expression variant by editing that image ("same character, same pose, smiling").
+4. **Cut out the background** (`rembg`, your tool's cut-out, or flood-fill if the background is one flat colour). Check for halos around hair and hats.
+5. Keep recurring characters in **one tool**. The same professor drew differently in two tools (hat, glasses, apron), so edit from a base image rather than re-rolling.
+6. Drop files in `public/art/`, `npm run art`, `npm run dev`, look on your phone.
 
-Known AI weak spots: text inside images (don't ask for signs or books with words), hands, and face drift between generations. Edit, don't re-roll.
+Known AI weak spots: text in images (don't ask for signs or readable book titles), hands, and face drift between generations. Edit, don't re-roll.
 
-## Tool options
-
-- **Hosted tools with style/character reference** (easiest): Midjourney, Leonardo, Gemini / ChatGPT image generation. Test two or three on the same
-  character brief across a few scenes and keep whichever holds the face and style best. Rankings online are mostly vendor-written; trust your own test.
-- **Local ComfyUI + SDXL/Flux + a style LoRA trained on your references** (most control, most setup).
-- **Hand-painted or paint-over** (Procreate/Krita): best cohesion, slowest. A hybrid (generate, then paint over) is a good middle.
-
-Licensing: this is a non-commercial hobby project, so model licenses are not a blocker. If that ever changes (selling, ads, a store listing),
-re-check each tool's terms; some open models (e.g. FLUX dev) are non-commercial only. Regenerate the art with a permissive model in that case.
-
-## Asset packs
-
-A search found no ready-made pack that fits: free packs are overwhelmingly pixel art, and the watercolor ones are loose scenes or 3D textures,
-not a school set with matching characters. Mixing packs also produces a style clash. Packs are most useful for **sound and music**
-(OpenGameArt and Kenney have CC0 sets), not for the main art.
+## Licensing
+Hobby project, not for sale, so model/tool licenses are not a blocker. If that ever changes, re-check the terms of the tools you used.

@@ -1,3 +1,5 @@
+import '@fontsource/pixelify-sans/400.css';
+import '@fontsource/pixelify-sans/600.css';
 import Phaser from 'phaser';
 import { Boot } from './scenes/Boot.js';
 import { Title } from './scenes/Title.js';

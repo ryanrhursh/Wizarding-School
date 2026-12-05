@@ -16,9 +16,9 @@ The fantasy is *belonging*: a timetable, a friend group, a favorite seat in the 
 | Relationships | The core system. Friends are the reason to come back. **Romance is in** (friendship-first; romance arcs layered on bond tiers). |
 | Scope | Nail the *school* experience first (daily life, classes, friends, clubs, romance). Endgame/graduation is deferred. |
 | Release | Personal/hobby project, not for sale. Relaxes art-license constraints (see ART_PIPELINE.md). |
-| Characters | Visual-novel style: expressive waist-up portraits over backdrops, not animated sprites. Far cheaper and carries emotion. |
+| Characters | Full-body standing sprites placed *in* the scene (transparent PNG), with an optional expression variant. Cheap to make, and they stand in rooms with you. |
 | Session length | Both. The day is 4 slots; autosave at every slot. Quick = 1 slot (~3 min). Long = a whole day or more. |
-| Art | Storybook: watercolor wash, ink outline, paper grain. Pipeline TBD (see below). |
+| Art | **Cozy pixel art** (switched from storybook watercolor: pixel art is far easier to generate consistently). AI-generated; see ART_PIPELINE.md. |
 
 ## The day loop
 
@@ -50,15 +50,13 @@ Creatures (care/trust), Astronomy (constellations tied to the real calendar).
 
 ## Art direction
 
-Palette shifts by time of day (morning peach, afternoon sage, evening apricot→plum, night indigo). Ink outlines, soft blotchy washes, visible paper grain, parchment UI cards.
-The current backdrops are *procedurally generated placeholders* (`src/art.js`) — enough to judge composition and mood, not shippable art.
+Cozy pixel art: warm palette shifting by time of day (morning peach, afternoon sage, evening apricot to plum, night indigo), chunky readable sprites,
+soft magical glows, parchment-cream UI with a pixel font (Pixelify Sans). Reference point: the first real assets (Professor Quill and the potions classroom).
 
-Pipeline options (pick one before the content push):
-1. **AI-generated + hand-cleaned**: lock one style prompt + reference sheet; generate backdrops per location × time-of-day; characters as layered cutouts (body, face, hair) for blinking/breathing idle. Fastest for a solo dev; needs a strict consistency process and a check on license/terms for commercial release.
-2. **Hand-painted** in Procreate/Krita: best cohesion, slowest. Reuse a small set of room "stages" with lighting variants.
-3. **Hybrid**: generate rough → paint over. Probably the right answer.
-
-Budget rule: a *small* set of beautiful locations (dorm, classroom, library, hall, grounds, common room) beats many mediocre ones.
+- Backdrops are portrait 9:16 scenes with a clear floor line around 62-68% down where characters stand; top ~20% and bottom ~30% stay calm for UI.
+- Characters are standing full-body sprites on transparent backgrounds, placed over the scene by the game.
+- The procedural placeholders in `src/art.js` / `src/sprites.js` are deliberately rough. They keep the game playable and are replaced file by file.
+- Budget rule: a small set of beautiful locations (dorm, classroom, library, hall, grounds, common room) beats many mediocre ones.
 
 ## Tech notes
 
@@ -69,7 +67,7 @@ Budget rule: a *small* set of beautiful locations (dorm, classroom, library, hal
 
 ## What exists now (vertical slice v0.1)
 
-Title + character creator → hub with day/time + friend bonds → Potions stir mini-game → afternoon & evening activities with 3 friends (companion pick, "what do you bring?" choice, loved-tag discovery, tier-ups) → night recap → next day. Autosaves each slot; Continue resumes.
+Pixel-art restyle: title + character creator → hub with day/time + friend bonds → Potions stir mini-game (with a real-art Professor Quill intro) → afternoon & evening activities with 3 friends (companion pick, "what do you bring?" choice, loved-tag discovery, tier-ups) → night recap → next day. Autosaves each slot; Continue resumes.
 
 ## Next up
 
@@ -84,4 +82,4 @@ Title + character creator → hub with day/time + friend bonds → Potions stir 
 
 - Ending/endpoint (graduation after N years, or endless)? Deferred until the school loop is solid.
 - Romance shape: who is romanceable, can you pursue several, how explicit/timed are arcs? Needs a pass once there are more than three characters.
-- Art: which generation tool and style references (see ART_PIPELINE.md).
+- Player customization in pixel art (layered hair/skin/robe parts vs a few preset sprites).
