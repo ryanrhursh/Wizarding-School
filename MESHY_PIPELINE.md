@@ -5,7 +5,7 @@ The goal is a consistent, cozy, low-poly look. Meshy faces are painted into the 
 ## Characters
 
 1. **Concept image first.** Generate (or pick) one clean full-body concept image: standing, neutral pose, arms slightly away from the body, plain background. Reuse the same style wording for every character.
-2. **Image-to-3D** in Meshy with the **low poly / mobile-friendly** option. Aim for roughly **5-15k triangles** (the Charms Professor is 9.5k, which is fine on PC).
+2. **Image-to-3D** in Meshy with the **low poly / mobile-friendly** option. Aim for roughly **5-15k triangles** (a 9.5k-triangle test model was fine on PC; full-detail exports of ~50 MB need optimizing).
 3. **Rig** (Meshy auto-rig) and add **idle, talk (gesturing), walk** animations from its library. *Unverified: check the quality before building around it.*
 4. **Export GLB** (not FBX). One file, textures embedded. Godot imports it directly.
 5. **Name files** `char_<id>.glb`, e.g. `char_charms_prof.glb`.
