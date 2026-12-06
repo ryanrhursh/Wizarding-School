@@ -1,0 +1,195 @@
+{
+  "tags": [
+    "treats",
+    "jokes",
+    "kindness",
+    "focus",
+    "daring"
+  ],
+  "bond": {
+    "tier_thresholds": [
+      3,
+      7
+    ],
+    "gain": 1,
+    "loved_gain": 2
+  },
+  "scene": {
+    "room": "potting_shed",
+    "cast": [
+      "groundskeeper"
+    ],
+    "camera": {
+      "position": [
+        0.4,
+        1.3,
+        5.4
+      ],
+      "look_at": [
+        -0.2,
+        0.5,
+        -1.0
+      ],
+      "fov": 38
+    }
+  },
+  "characters": {
+    "groundskeeper": {
+      "id": "groundskeeper",
+      "display_name": "Mr. Mossgrove",
+      "placeholder_name": true,
+      "model_path": "res://assets/characters/groundskeeper.opt.glb",
+      "target_height": 1.9,
+      "yaw_offset": 0,
+      "stage_yaw": 0,
+      "position": [
+        -1.5,
+        0,
+        -0.6
+      ],
+      "animations": {
+        "idle": "",
+        "talk": "",
+        "walk": ""
+      },
+      "tier_labels": [
+        "Acquaintance",
+        "Trusted",
+        "Confidant"
+      ],
+      "loved_tag": "kindness",
+      "standin_color": "#6f8a4f",
+      "portraits": {
+        "neutral": {
+          "label": "neutral",
+          "color": "#5d7a6b"
+        },
+        "happy": {
+          "label": "happy",
+          "color": "#c9a24a"
+        },
+        "shy": {
+          "label": "shy",
+          "color": "#b5707a"
+        },
+        "surprised": {
+          "label": "surprised",
+          "color": "#6a7fb5"
+        }
+      },
+      "tier_lines": [
+        "Mm. Not bad, for a first-year with clean boots.",
+        "You're getting the knack, young'un. The shed has taken to you.",
+        "You'd make a fine keeper of the green, you know. Don't tell the Headmaster I said so."
+      ],
+      "conversation": {
+        "start": "hello",
+        "nodes": {
+          "hello": {
+            "text": "Ah. Another young'un wandering where the paths run out.",
+            "expr": "neutral",
+            "next": "smell"
+          },
+          "smell": {
+            "narration": "The potting shed smells of rain, mint and old paper. A small owl on his carved staff watches you without blinking.",
+            "next": "intro"
+          },
+          "intro": {
+            "text": "Groundskeeper, they call me. Hollowmere's roots run deeper than its cellars, and somebody has to keep them company.",
+            "expr": "neutral",
+            "next": "q1"
+          },
+          "q1": {
+            "text": "This pot of moonmint went limp overnight and won't say why. What do you do?",
+            "expr": "neutral",
+            "choices": [
+              {
+                "text": "Sprinkle a pinch of honey sugar on its roots",
+                "tag": "treats",
+                "out": "You sprinkle sugar around the stem. The mint perks up, then sulks again, suspiciously.",
+                "expr": "neutral",
+                "next": "mid"
+              },
+              {
+                "text": "Sit beside it and quietly tell it about your day",
+                "tag": "kindness",
+                "out": "You tell the moonmint about your day. One leaf uncurls toward your voice, very slowly.",
+                "expr": "shy",
+                "next": "mid"
+              },
+              {
+                "text": "Carry it out into the moonlight, right now",
+                "tag": "daring",
+                "out": "You haul it out the door. The night air hums. The mint snaps upright with a shiver, and so do you.",
+                "expr": "surprised",
+                "next": "mid"
+              }
+            ]
+          },
+          "mid": {
+            "text": "The garden taught me one thing: everyone is hungry for something. Work out what, and you'll never be unwelcome anywhere.",
+            "expr": "neutral",
+            "next": "hoot"
+          },
+          "hoot": {
+            "narration": "The owl shifts on the staff and gives a soft, interested hoot. Something rustles in the hedge outside.",
+            "next": "q2"
+          },
+          "q2": {
+            "text": "Hm. Something's in the hedge. Probably nothing. It is usually nothing.",
+            "expr": "surprised",
+            "choices": [
+              {
+                "text": "Announce that it is a very small, very rude ghost",
+                "tag": "jokes",
+                "out": "You announce it loudly. The hedge goes silent in what you can only describe as offence.",
+                "expr": "happy",
+                "next": "ask"
+              },
+              {
+                "text": "Leave a saucer of milk by the door",
+                "tag": "kindness",
+                "out": "You set down the saucer. The rustling stops, and something small and grateful pads away.",
+                "expr": "shy",
+                "next": "ask"
+              },
+              {
+                "text": "Stand perfectly still and listen until you can name it",
+                "tag": "focus",
+                "out": "You listen until the hedge breathes in time with you. A hedgehog. Wearing a leaf. Naturally.",
+                "expr": "neutral",
+                "next": "ask"
+              }
+            ]
+          },
+          "ask": {
+            "text": "Late for the frost, and early for tea. Anything you want to know before you go?",
+            "expr": "neutral",
+            "choices": [
+              {
+                "text": "Ask about the owl",
+                "next": "owl"
+              },
+              {
+                "text": "Say goodnight",
+                "next": "bye"
+              }
+            ]
+          },
+          "owl": {
+            "text": "Pip? Retired lantern inspector. Refuses to say from what.",
+            "expr": "happy",
+            "next": "bye"
+          },
+          "bye": {
+            "text": "Mind the third step on your way out. It bites. Come back before the first frost.",
+            "expr": "happy",
+            "next": "end"
+          }
+        }
+      },
+      "bio": "Placeholder name. Keeper of the grounds and the potting shed; a small retired lantern-inspector owl rides his staff.",
+      "loved_line": "Well now. That is exactly how I'd have done it, and I've been at it sixty years."
+    }
+  }
+}
