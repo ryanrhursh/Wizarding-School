@@ -75,7 +75,7 @@ Creatures (care/trust), Astronomy (constellations tied to the real calendar).
 ## What exists now
 
 - **Pixel-art web prototype** (Phaser, `src/`): playable day loop, Potions mini-game, friend bonds with loved-tag discovery, autosave. Kept as a design reference; its data model ports directly. Run: `npm install && npm run dev`.
-- **First Meshy character:** Charms Professor (low-poly FBX, 9.5k triangles, static pose). Unnamed so far.
+- **Meshy characters for the first spike:** the **Groundskeeper** (`godot/assets/characters/Groundskeeper.glb`, 51.7 MB, needs optimizing) and the **Headmaster** (not added yet). Both are mentor-type adults, so no romance arcs for them. The earlier Charms Professor test model was dropped.
 
 ## Next up
 
@@ -86,7 +86,7 @@ Creatures (care/trust), Astronomy (constellations tied to the real calendar).
 
 ## Open questions
 
-- Does the Charms Professor have a name yet? Who is the second character (friend, love interest, rival)?
+- Names for the Groundskeeper and the Headmaster (placeholders for now). Who are the first friend and the first love interest?
 - Does Meshy's auto-rig + animation output look good enough for idle/talk/walk? (The spike answers this.)
 - Player character: a fixed look, or customization (layered parts vs presets)?
 - Ending/endpoint (graduation, or endless)? Deferred.
