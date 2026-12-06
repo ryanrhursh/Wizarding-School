@@ -6,9 +6,9 @@ The goal is a consistent, cozy, low-poly look. Meshy faces are painted into the 
 
 1. **Concept image first.** Generate (or pick) one clean full-body concept image: standing, neutral pose, arms slightly away from the body, plain background. Reuse the same style wording for every character.
 2. **Image-to-3D** in Meshy with the **low poly / mobile-friendly** option. Aim for roughly **5-15k triangles** (a 9.5k-triangle test model was fine on PC; full-detail exports of ~50 MB need optimizing).
-3. **Rig** (Meshy auto-rig) and add **idle, talk (gesturing), walk** animations from its library. *Unverified: check the quality before building around it.*
+3. **Rig** (Meshy auto-rig) and add **idle, talk (gesturing), walk** animations from its library. *The Groundskeeper export came without a rig or animations, so rigging has to be requested explicitly; check the result before building around it.*
 4. **Export GLB** (not FBX). One file, textures embedded. Godot imports it directly.
-5. **Name files** `char_<id>.glb`, e.g. `char_charms_prof.glb`.
+5. **Name files** `<Id>.glb` for the original Meshy export (kept in the repo, not imported) and `<id>.opt.glb` for the optimized copy the game uses, e.g. `Groundskeeper.glb` / `groundskeeper.opt.glb`. Optimize with `godot/tools/optimize_glb.mjs` (see `godot/README.md`).
 6. Keep a **2D expression portrait set** per character (neutral, happy, shy, surprised, sad) from the same concept art, for dialogue.
 
 Pose note: a T-pose or relaxed A-pose rigs and animates more cleanly than a pose with a raised wand and a book under the arm. Hold props separately (see below), or accept that the static pose limits animation.

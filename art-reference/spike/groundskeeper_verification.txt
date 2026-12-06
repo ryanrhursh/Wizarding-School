@@ -1,0 +1,26 @@
+FRAMING groundskeeper feet_px=(627.0, 673.0) head_px=(614.0, 188.0) (dialogue box top is y=742)
+CHECK ok  groundskeeper fits above the dialogue box
+MOTION idle crop diff f0-f1=0.1981 f1-f2=0.1662 (procedural=true anim=procedural (no usable GLB animation))
+CHECK ok  idle animation changes the pixels between frames
+CHECK ok  talk selectable
+CHECK ok  walk selectable
+CHECK ok  talk state moves
+CHECK ok  walk state moves
+RESULT failures=0
+CHECK ok  starts at bond 0 (Acquaintance)
+CHECK ok  typewriter is revealing text (8 of 55 chars after 1 frame)
+CHECK ok  no heart marker on choices before discovering the loved tag
+CHECK ok  choice 2 is the kindness choice (loved tag 'kindness')
+CHECK ok  loved-tag choice gave +2 (bond=2)
+CHECK ok  loved tag revealed
+CHECK ok  speaker is in the talk state while speaking
+CHECK ok  exactly one heart marker on the choices now (found 1)
+CHECK ok  heart is on the kindness choice
+CHECK ok  non-loved choice gave +1 (bond=3)
+CHECK ok  tier label changed to 'Trusted'
+CHECK ok  conversation ran end to end
+BOND groundskeeper = 3 tier=Trusted seen=["kindness"]
+RESULT failures=0
+CHECK ok  missing model_path falls back to the primitive stand-in
+CHECK ok  stand-in is auto-fitted to target height (1.90)
+RESULT failures=0

@@ -75,18 +75,20 @@ Creatures (care/trust), Astronomy (constellations tied to the real calendar).
 ## What exists now
 
 - **Pixel-art web prototype** (Phaser, `src/`): playable day loop, Potions mini-game, friend bonds with loved-tag discovery, autosave. Kept as a design reference; its data model ports directly. Run: `npm install && npm run dev`.
-- **Meshy characters for the first spike:** the **Groundskeeper** (`godot/assets/characters/Groundskeeper.glb`, 51.7 MB, needs optimizing) and the **Headmaster** (not added yet). Both are mentor-type adults, so no romance arcs for them. The earlier Charms Professor test model was dropped.
+- **Godot 4.7 project** (`godot/`, see `godot/README.md`): Compatibility renderer, 1920x1080. One cozy potting-shed room built from primitives/CSG with a fixed camera; a data-driven character loader (`data/characters.json`: model path, height, yaw, position, animation map, tier labels, portraits, loved tag, conversation; swapping a model is a data change); unlit painted-texture materials; visual-novel dialogue UI (typewriter, 2-3 choices, mouse / number keys / Space-Enter / controller, expression-portrait slot as coloured placeholders); the friendship core ported from `src/` (bond, tiers, loved tag = +2 and a heart marker, else +1) in the `GameState` autoload, with a small bond HUD.
+- **Spike character 1/2, the Groundskeeper** (placeholder name "Mr. Mossgrove", loved tag kindness, tiers Acquaintance / Trusted / Confidant): `groundskeeper.opt.glb` (4.1 MB, from the 54.2 MB original), in the room, with a short authored conversation. The Meshy export is unrigged (no skeleton, no animations, 70k triangles), so idle / talk / walk are procedural. Screenshots in `art-reference/spike/`.
+- **Headmaster** (`godot/assets/characters/Headmaster.glb`, 48.5 MB): in the repo, not yet imported or optimized. Both are mentor-type adults, so no romance arcs for them. The earlier Charms Professor test model was dropped.
 
 ## Next up
 
-1. Finish **two characters** in Meshy (the Charms Professor + one more), with rig and idle/talk/walk animations, exported as GLB.
-2. Create the Godot project and the character spike (one room, fixed camera, dialogue box with expression portraits).
+1. Spike character 2/2: the **Headmaster** (optimize, import, data entry, conversation), then both in one shot with a two-character exchange.
+2. Rig + animate the Groundskeeper in Meshy (idle/talk/walk) and drop the GLB in; the data entry already has the animation map. Decide on a lower-poly export (70k triangles is heavy).
 3. If the spike looks right, build the walkable slice.
-4. Move the web prototype into `prototype-web/` once the Godot project lands.
+4. Move the web prototype into `prototype-web/` once the Godot project settles.
 
 ## Open questions
 
-- Names for the Groundskeeper and the Headmaster (placeholders for now). Who are the first friend and the first love interest?
+- Final names for the Groundskeeper ("Mr. Mossgrove" is a placeholder) and the Headmaster. Who are the first friend and the first love interest?
 - Does Meshy's auto-rig + animation output look good enough for idle/talk/walk? (The spike answers this.)
 - Player character: a fixed look, or customization (layered parts vs presets)?
 - Ending/endpoint (graduation, or endless)? Deferred.
