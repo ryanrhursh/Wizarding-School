@@ -14,23 +14,151 @@
     "gain": 1,
     "loved_gain": 2
   },
-  "scene": {
-    "room": "potting_shed",
-    "cast": [
-      "groundskeeper"
-    ],
-    "camera": {
-      "position": [
-        0.4,
-        1.3,
-        5.4
+  "start_scene": "study",
+  "scenes": {
+    "potting_shed": {
+      "room": "potting_shed",
+      "cast": [
+        "groundskeeper"
       ],
-      "look_at": [
-        -0.2,
-        0.5,
-        -1.0
+      "camera": {
+        "position": [
+          0.4,
+          1.3,
+          5.4
+        ],
+        "look_at": [
+          -0.2,
+          0.5,
+          -1.0
+        ],
+        "fov": 38
+      },
+      "sequence": [
+        "groundskeeper"
+      ]
+    },
+    "study": {
+      "room": "headmaster_study",
+      "cast": [
+        {
+          "id": "headmaster",
+          "position": [
+            -0.9,
+            0,
+            -0.7
+          ],
+          "stage_yaw": 12
+        },
+        {
+          "id": "groundskeeper",
+          "position": [
+            0.6,
+            0,
+            -0.6
+          ],
+          "stage_yaw": -14
+        }
       ],
-      "fov": 38
+      "camera": {
+        "position": [
+          0.5,
+          1.35,
+          6.0
+        ],
+        "look_at": [
+          0.0,
+          0.6,
+          -1.0
+        ],
+        "fov": 38
+      },
+      "sequence": [
+        "headmaster",
+        "drop_in"
+      ],
+      "conversations": {
+        "drop_in": {
+          "owner": "headmaster",
+          "start": "knock",
+          "nodes": {
+            "knock": {
+              "narration": "A knock, a scrape of boots, a smell of wet earth. Mr. Mossgrove has let himself in, staff first, owl second.",
+              "next": "g1"
+            },
+            "g1": {
+              "speaker": "groundskeeper",
+              "text": "Evening, Headmaster. Your moonmint's flowering again. Started whistling at the owls.",
+              "expr": "neutral",
+              "next": "h1"
+            },
+            "h1": {
+              "text": "Whistling? How unseemly. In tune, at least?",
+              "expr": "surprised",
+              "next": "g2"
+            },
+            "g2": {
+              "speaker": "groundskeeper",
+              "text": "Near enough. Pip's been harmonising.",
+              "expr": "happy",
+              "next": "h2"
+            },
+            "h2": {
+              "text": "Then it deserves a proper pot. Our young friend here has a careful eye. Perhaps a careful pair of hands as well.",
+              "expr": "happy",
+              "next": "g3"
+            },
+            "g3": {
+              "speaker": "groundskeeper",
+              "text": "That right? It's heavy, mind, and it sulks on stairs. Will you help me carry it up tomorrow?",
+              "expr": "neutral",
+              "choices": [
+                {
+                  "text": "Of course. I'll bring a scarf for it, in case the stairs are cold",
+                  "tag": "kindness",
+                  "out": "You promise the scarf. Somewhere far below, faintly, a plant starts whistling again.",
+                  "expr": "shy",
+                  "next": "h3"
+                },
+                {
+                  "text": "Only if the Headmaster takes the heavy end",
+                  "tag": "jokes",
+                  "out": "The Headmaster opens his mouth, finds no dignified reply, and closes it again.",
+                  "expr": "happy",
+                  "next": "h3"
+                },
+                {
+                  "text": "Let's carry it up tonight, by moonlight",
+                  "tag": "daring",
+                  "out": "Mossgrove glances at the window and the dark beyond it, then grins.",
+                  "expr": "surprised",
+                  "next": "h3"
+                }
+              ]
+            },
+            "h3": {
+              "text": "Tomorrow, after supper, then. Bring gloves. It is affectionate, and that is worse.",
+              "expr": "neutral",
+              "next": "g4"
+            },
+            "g4": {
+              "speaker": "groundskeeper",
+              "text": "And mind the third step on the way down. It bites.",
+              "expr": "happy",
+              "next": "h4"
+            },
+            "h4": {
+              "text": "Every step in this castle bites, Mossgrove. Some simply have better manners about it.",
+              "expr": "happy",
+              "next": "after"
+            },
+            "after": {
+              "narration": "Somewhere behind the clocks, something chuckles. Neither of them looks the least bit surprised.",
+              "next": "end"
+            }
+          }
+        }
+      }
     }
   },
   "characters": {
@@ -190,6 +318,163 @@
       },
       "bio": "Placeholder name. Keeper of the grounds and the potting shed; a small retired lantern-inspector owl rides his staff.",
       "loved_line": "Well now. That is exactly how I'd have done it, and I've been at it sixty years."
+    },
+    "headmaster": {
+      "id": "headmaster",
+      "display_name": "Headmaster Gloamwell",
+      "placeholder_name": true,
+      "model_path": "res://assets/characters/headmaster.opt.glb",
+      "target_height": 1.95,
+      "yaw_offset": 0,
+      "stage_yaw": 0,
+      "position": [
+        0,
+        0,
+        -0.6
+      ],
+      "animations": {
+        "idle": "",
+        "talk": "",
+        "walk": ""
+      },
+      "tier_labels": [
+        "Acquaintance",
+        "Trusted Pupil",
+        "Confidant"
+      ],
+      "loved_tag": "focus",
+      "standin_color": "#4a3570",
+      "portraits": {
+        "neutral": {
+          "label": "neutral",
+          "color": "#4a3a6a"
+        },
+        "happy": {
+          "label": "amused",
+          "color": "#c9a24a"
+        },
+        "shy": {
+          "label": "touched",
+          "color": "#8a5a7a"
+        },
+        "surprised": {
+          "label": "intrigued",
+          "color": "#3f6a8a"
+        }
+      },
+      "tier_lines": [
+        "Hm. Not the answer I'd have given, which is precisely why I asked you.",
+        "You are learning to think in this castle's peculiar grammar. Few ever do.",
+        "One day this study may need a new keeper of its index. Do try to be tidier than I am."
+      ],
+      "loved_line": "Ah. You looked, and then you looked again. Do you know how rare that is? I have half a mind to write it down.",
+      "bio": "Placeholder name. Headmaster of Hollowmere: precise, dryly funny, keeps an index of the castle's secrets and a study full of clocks that disagree.",
+      "conversation": {
+        "start": "hello",
+        "nodes": {
+          "hello": {
+            "text": "Come in. I expected you at a quarter past, and here you are at a quarter past. How reassuring.",
+            "expr": "neutral",
+            "next": "room"
+          },
+          "room": {
+            "narration": "The study is warm and very quiet. Every clock on the shelves shows a different time, and the portraits are pretending to be asleep.",
+            "next": "intro"
+          },
+          "intro": {
+            "text": "I am the Headmaster, for my sins. Hollowmere keeps its secrets in plain sight. I merely keep the index.",
+            "expr": "neutral",
+            "next": "q1"
+          },
+          "q1": {
+            "text": "Tonight the third-floor staircase rearranged itself into a question mark. Someone ought to answer it. What would you do?",
+            "expr": "surprised",
+            "choices": [
+              {
+                "text": "Leave a biscuit on the bottom step as a peace offering",
+                "tag": "treats",
+                "out": "You set a biscuit on the bottom step. The staircase considers it, then shuffles one step closer.",
+                "expr": "happy",
+                "next": "mid"
+              },
+              {
+                "text": "Count the steps twice and work out what changed",
+                "tag": "focus",
+                "out": "You count. Forty-one, then forty-two. One step is new, and it is humming very faintly.",
+                "expr": "surprised",
+                "next": "mid"
+              },
+              {
+                "text": "Climb straight up it and see where it leads",
+                "tag": "daring",
+                "out": "You climb. The question mark ends in a broom cupboard full of lost umbrellas, all perfectly dry.",
+                "expr": "surprised",
+                "next": "mid"
+              }
+            ]
+          },
+          "mid": {
+            "text": "The castle only riddles at people it likes. It has been riddling at me for forty years. I choose to find that flattering.",
+            "expr": "happy",
+            "next": "lady"
+          },
+          "lady": {
+            "narration": "Behind him, a portrait in a lace collar opens one eye, sighs, and closes it again. The candles lean in to listen.",
+            "next": "q2"
+          },
+          "q2": {
+            "text": "The Lady in Lace disapproves of visitors after nine. She has disapproved of everything since 1702. Shall we win her round?",
+            "expr": "neutral",
+            "choices": [
+              {
+                "text": "Tell her the one about the ghost and the overdue library book",
+                "tag": "jokes",
+                "out": "You tell it. The frame creaks with what might, generously, be a laugh.",
+                "expr": "happy",
+                "next": "ask"
+              },
+              {
+                "text": "Compliment her collar, sincerely",
+                "tag": "kindness",
+                "out": "You compliment the collar. She pretends not to hear, and straightens it.",
+                "expr": "shy",
+                "next": "ask"
+              },
+              {
+                "text": "Study the painting until you find the artist's hidden mark",
+                "tag": "focus",
+                "out": "You find it in the folds of the lace: a tiny painted moth. The Lady looks impressed despite herself.",
+                "expr": "surprised",
+                "next": "ask"
+              }
+            ]
+          },
+          "ask": {
+            "text": "The candles are getting sleepy, and so, I suspect, are you. Anything else before you go?",
+            "expr": "neutral",
+            "choices": [
+              {
+                "text": "Ask why the clocks disagree",
+                "next": "clocks"
+              },
+              {
+                "text": "Say goodnight",
+                "next": "bye"
+              }
+            ]
+          },
+          "clocks": {
+            "text": "They don't disagree. Each of them is right somewhere. I simply haven't found out where.",
+            "expr": "happy",
+            "next": "bye"
+          },
+          "bye": {
+            "text": "Goodnight. Keep to the lit corridors, and if a door asks you a riddle, tell it I said you may skip it.",
+            "expr": "happy",
+            "next": "end"
+          }
+        }
+      }
     }
   }
 }
