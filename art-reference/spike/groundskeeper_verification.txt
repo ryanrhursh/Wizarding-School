@@ -1,23 +1,31 @@
-FRAMING groundskeeper feet_px=(627.0, 673.0) head_px=(614.0, 188.0) (dialogue box top is y=742)
+# godot --path godot --rendering-driver opengl3 (Mesa llvmpipe, xvfb), scene potting_shed: look, convo, standin
+FRAMING groundskeeper feet_px=(623.0, 675.0) head_px=(610.0, 191.0) x_px=413..741 (dialogue box top y=742, portrait panel x>=1380)
 CHECK ok  groundskeeper fits above the dialogue box
-MOTION idle crop diff f0-f1=0.1981 f1-f2=0.1662 (procedural=true anim=procedural (no usable GLB animation))
+CHECK ok  groundskeeper feet on the floor (lowest point y=-0.011)
+CHECK ok  groundskeeper scaled to target height 1.90 (measured 1.90)
+TEXTURE groundskeeper covered_px=91384 near_black_or_white=0 (0.00%)
+CHECK ok  groundskeeper texture reads (no black / white / missing areas)
+MOTION idle crop diff f0-f1=0.1977 f1-f2=0.1775 (procedural=true anim=procedural (no usable GLB animation))
 CHECK ok  idle animation changes the pixels between frames
 CHECK ok  talk selectable
 CHECK ok  walk selectable
 CHECK ok  talk state moves
 CHECK ok  walk state moves
+CHECK ok  back to idle: no lasting distortion (h=1.92, low=-0.011)
 RESULT failures=0
 CHECK ok  starts at bond 0 (Acquaintance)
 CHECK ok  typewriter is revealing text (8 of 55 chars after 1 frame)
 CHECK ok  no heart marker on choices before discovering the loved tag
-CHECK ok  choice 2 is the kindness choice (loved tag 'kindness')
+CHECK ok  first choice offers the loved tag 'kindness' (choice 2)
+CHECK ok  button 2 is the kindness choice
 CHECK ok  loved-tag choice gave +2 (bond=2)
 CHECK ok  loved tag revealed
 CHECK ok  speaker is in the talk state while speaking
-CHECK ok  exactly one heart marker on the choices now (found 1)
+CHECK ok  heart markers on the choices now: 1 (loved option offered: true)
 CHECK ok  heart is on the kindness choice
 CHECK ok  non-loved choice gave +1 (bond=3)
 CHECK ok  tier label changed to 'Trusted'
+CHECK ok  a tier-up happened during the conversation
 CHECK ok  conversation ran end to end
 BOND groundskeeper = 3 tier=Trusted seen=["kindness"]
 RESULT failures=0

@@ -1,0 +1,38 @@
+# scene study --cast=headmaster: look, convo, standin
+FRAMING headmaster feet_px=(751.0, 682.0) head_px=(744.0, 225.0) x_px=558..882 (dialogue box top y=742, portrait panel x>=1380)
+CHECK ok  headmaster fits above the dialogue box
+CHECK ok  headmaster feet on the floor (lowest point y=-0.001)
+CHECK ok  headmaster scaled to target height 1.95 (measured 1.97)
+FRAMING groundskeeper feet_px=(1094.0, 691.0) head_px=(1098.0, 239.0) x_px=926..1277 (dialogue box top y=742, portrait panel x>=1380)
+CHECK ok  groundskeeper fits above the dialogue box
+CHECK ok  groundskeeper feet on the floor (lowest point y=0.000)
+CHECK ok  groundskeeper scaled to target height 1.90 (measured 1.90)
+TEXTURE headmaster covered_px=80576 near_black_or_white=8 (0.01%)
+CHECK ok  headmaster texture reads (no black / white / missing areas)
+MOTION idle crop diff f0-f1=0.0508 f1-f2=0.1095 (procedural=true anim=procedural (no usable GLB animation))
+CHECK ok  idle animation changes the pixels between frames
+CHECK ok  talk selectable
+CHECK ok  walk selectable
+CHECK ok  talk state moves
+CHECK ok  walk state moves
+CHECK ok  back to idle: no lasting distortion (h=1.96, low=-0.004)
+RESULT failures=0
+CHECK ok  starts at bond 0 (Acquaintance)
+CHECK ok  typewriter is revealing text (8 of 94 chars after 1 frame)
+CHECK ok  no heart marker on choices before discovering the loved tag
+CHECK ok  first choice offers the loved tag 'focus' (choice 2)
+CHECK ok  button 2 is the focus choice
+CHECK ok  loved-tag choice gave +2 (bond=2)
+CHECK ok  loved tag revealed
+CHECK ok  speaker is in the talk state while speaking
+CHECK ok  heart markers on the choices now: 1 (loved option offered: true)
+CHECK ok  heart is on the focus choice
+CHECK ok  non-loved choice gave +1 (bond=3)
+CHECK ok  tier label changed to 'Trusted Pupil'
+CHECK ok  a tier-up happened during the conversation
+CHECK ok  conversation ran end to end
+BOND headmaster = 3 tier=Trusted Pupil seen=["focus"]
+RESULT failures=0
+CHECK ok  missing model_path falls back to the primitive stand-in
+CHECK ok  stand-in is auto-fitted to target height (1.95)
+RESULT failures=0

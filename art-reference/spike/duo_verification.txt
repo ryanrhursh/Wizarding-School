@@ -1,0 +1,40 @@
+# scene study: exchange (drop_in), hud
+CHECK ok  scene conversation 'drop_in' exists
+FRAMING headmaster feet_px=(751.0, 682.0) head_px=(744.0, 231.0) x_px=557..882 (dialogue box top y=742, portrait panel x>=1380)
+CHECK ok  headmaster fits above the dialogue box
+CHECK ok  headmaster feet on the floor (lowest point y=0.000)
+CHECK ok  headmaster scaled to target height 1.95 (measured 1.95)
+FRAMING groundskeeper feet_px=(1094.0, 691.0) head_px=(1098.0, 239.0) x_px=926..1277 (dialogue box top y=742, portrait panel x>=1380)
+CHECK ok  groundskeeper fits above the dialogue box
+CHECK ok  groundskeeper feet on the floor (lowest point y=0.000)
+CHECK ok  groundskeeper scaled to target height 1.90 (measured 1.90)
+CHECK ok  headmaster and groundskeeper do not overlap (x gap 0.20 m)
+CHECK ok  no character overlaps any furniture (0 hits) []
+CHECK ok  line by groundskeeper: speaker talks, the other idles (name box 'Mr. Mossgrove')
+CHECK ok  name box matches the speaker
+CHECK ok  line by headmaster: speaker talks, the other idles (name box 'Headmaster Gloamwell')
+CHECK ok  name box matches the speaker
+CHECK ok  line by groundskeeper: speaker talks, the other idles (name box 'Mr. Mossgrove')
+CHECK ok  name box matches the speaker
+CHECK ok  line by headmaster: speaker talks, the other idles (name box 'Headmaster Gloamwell')
+CHECK ok  name box matches the speaker
+CHECK ok  line by groundskeeper: speaker talks, the other idles (name box 'Mr. Mossgrove')
+CHECK ok  name box matches the speaker
+CHECK ok  line by headmaster: speaker talks, the other idles (name box 'Headmaster Gloamwell')
+CHECK ok  name box matches the speaker
+CHECK ok  line by groundskeeper: speaker talks, the other idles (name box 'Mr. Mossgrove')
+CHECK ok  name box matches the speaker
+CHECK ok  line by headmaster: speaker talks, the other idles (name box 'Headmaster Gloamwell')
+CHECK ok  name box matches the speaker
+SPEAKERS ["groundskeeper", "headmaster", "groundskeeper", "headmaster", "groundskeeper", "headmaster", "groundskeeper", "headmaster"]
+CHECK ok  two characters take turns (2 speakers, 7 switches)
+CHECK ok  the exchange offered a choice and it was picked (mouse)
+BOND CHANGES ["groundskeeper 0->2"]
+CHECK ok  the choice changed only the asker's (groundskeeper) bond
+CHECK ok  exchange ran end to end
+RESULT failures=0
+HUD headmaster bond=8 tier=Confidant bar=7/7 text='7 / 7  complete'
+HUD groundskeeper bond=4 tier=Trusted bar=4/7 text='4 / 7 to Confidant'
+CHECK ok  top tier: bar full, gold, says complete
+CHECK ok  mid tier: bar shows progress past the first notch, readout names the next tier
+RESULT failures=0
