@@ -8,6 +8,7 @@ extends Node
 ##                   plain choice = the 2nd option (d-pad + joypad A).
 ##         exchange -> the scene conversation --conv=<id> (default drop_in) with two speakers.
 ##         standin -> missing-model fallback.
+##         hud    -> bond HUD states through the real mechanic: mid-track (after a tier-up) and the top tier.
 ## Other args: --scene=<id> (which scene, read by main.gd), --cast=<id>, --name=<file prefix> (default: cast id).
 var main: Node
 var args: PackedStringArray = []
@@ -395,6 +396,26 @@ func exchange() -> void:
 	n_shot += 1
 	await shot("exchange_%02d_after_hud" % n_shot)
 
+func hud() -> void:
+	var ids: Array = main.actors.keys()
+	var top: int = int(GameState.bond_rules().tier_thresholds[-1])
+	var first: String = ids[0]
+	while GameState.bonds[first] < top:   # loved tag (+2) up to the top tier
+		GameState.apply_choice(first, String(GameState.character(first).loved_tag))
+	if ids.size() > 1:
+		for i in 4:                       # +1 x4: just past the first tier-up
+			GameState.apply_choice(ids[1], "")
+	await frames(20)
+	for id in ids:
+		var row: Dictionary = main.hud._rows[id]
+		print("HUD %s bond=%d tier=%s bar=%d/%d text='%s'" % [id, GameState.bonds[id], row.tier.text, row.bar.value, row.bar.max_value, row.progress.text])
+	var r0: Dictionary = main.hud._rows[first]
+	check(r0.bar.value == r0.bar.max_value and r0.progress.text.contains("complete") and r0.fill.bg_color == BondHUD.FILL_MAX, "top tier: bar full, gold, says complete")
+	if ids.size() > 1:
+		var r1: Dictionary = main.hud._rows[ids[1]]
+		check(r1.bar.value > 0 and r1.progress.text.begins_with("%d / " % GameState.bonds[ids[1]]), "mid tier: bar shows progress past the first notch, readout names the next tier")
+	await shot("hud_states")
+
 func _heart_count() -> int:
 	var n := 0
 	for i in 4:
@@ -430,12 +451,14 @@ func standin() -> void:
 	var def := GameState.character(cast_id).duplicate(true)
 	def.id = "standin_test"
 	def.model_path = "res://assets/characters/does_not_exist.glb"
-	def.position = [0.9, 0, -0.6]
+	var me: Node3D = main.actors[cast_id]
+	for other in main.actors:          # only the character under test and its stand-in are shown
+		main.actors[other].visible = other == cast_id
+	def.position = [me.position.x + 1.8, 0, me.position.z]
 	var a := CharacterActor.new()
 	main.add_child(a)
 	a.setup(def)
 	check(a.is_standin, "missing model_path falls back to the primitive stand-in")
 	check(absf(a.report.height - float(def.target_height)) < 0.05, "stand-in is auto-fitted to target height (%.2f)" % a.report.height)
-	main.actors[cast_id].position.x = -2.2
 	await frames(60)
 	await shot("00_standin_fallback")
