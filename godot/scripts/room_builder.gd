@@ -1,6 +1,8 @@
 class_name RoomBuilder
 extends RefCounted
 ## Builds cozy low-poly rooms from primitives / CSG. `build(parent, "potting_shed")` returns the room root.
+## Rooms: "potting_shed" (the Groundskeeper's), "headmaster_study". Shared pieces are the helpers below
+## (box / cyl / ball / light, plant_pot, hanging_plant, candle, lantern, _bookshelf, portrait_frame, night_window).
 ## Add a new room by writing another `_room_xxx` function that uses the helpers below and registering it in `build`.
 
 const WOOD := Color("7a5236")
@@ -20,6 +22,8 @@ static func build(parent: Node3D, room_id: String) -> Node3D:
 	match room_id:
 		"potting_shed":
 			_room_potting_shed(root)
+		"headmaster_study":
+			_room_headmaster_study(root)
 		_:
 			push_warning("RoomBuilder: unknown room '%s', using potting_shed" % room_id)
 			_room_potting_shed(root)
@@ -113,6 +117,18 @@ static func plant_pot(p: Node3D, pos: Vector3, scale_f := 1.0, seed_v := 0) -> v
 		ball(g, rng.randf_range(0.10, 0.17), Vector3(cos(a) * r, 0.42 + rng.randf() * 0.25, sin(a) * r), c, Vector3(1, 0.8, 1))
 
 
+## A pot hung on a rope from `top` (a point on a beam); the pot rim sits `rope` metres below it.
+static func hanging_plant(p: Node3D, top: Vector3, rope := 0.8) -> void:
+	var hp := Node3D.new()
+	hp.position = top
+	p.add_child(hp)
+	cyl(hp, 0.006, 0.006, rope, Vector3(0, -rope * 0.5, 0), WOOD_DARK, Vector3.ZERO, 4)
+	cyl(hp, 0.2, 0.1, 0.2, Vector3(0, -rope - 0.1, 0), TERRACOTTA)
+	for k in 5:
+		var a := k * TAU / 5.0
+		ball(hp, 0.14, Vector3(cos(a) * 0.17, -rope - 0.22 - k * 0.07, sin(a) * 0.17), LEAF if k % 2 == 0 else LEAF_DARK, Vector3(0.9, 1.3, 0.9))
+
+
 static func candle(p: Node3D, pos: Vector3, with_light := true) -> void:
 	cyl(p, 0.025, 0.028, 0.14, pos + Vector3(0, 0.07, 0), Color("efe3c4"), Vector3.ZERO, 8)
 	ball(p, 0.022, pos + Vector3(0, 0.17, 0), CANDLE_FLAME, Vector3(0.8, 1.5, 0.8), 1.3)
@@ -164,7 +180,7 @@ static func _room_potting_shed(root: Node3D) -> void:
 	var wx := 0.9
 	var wy := 2.1
 	box(root, Vector3(1.9, 1.6, 0.04), Vector3(wx, wy, BACK + 0.02), Color("2e4678"), Vector3.ZERO, 0.8)
-	ball(root, 0.18, Vector3(wx + 0.35, wy + 0.3, BACK + 0.06), Color("e8e2b8"), Vector3(1, 1, 0.2), 0.75)
+	ball(root, 0.18, Vector3(wx - 0.45, wy + 0.3, BACK + 0.06), Color("e8e2b8"), Vector3(1, 1, 0.2), 0.75)
 	for s in [-1, 1]:
 		box(root, Vector3(0.1, 1.8, 0.12), Vector3(wx + s * 0.97, wy, BACK + 0.12), WOOD_DARK)
 		box(root, Vector3(2.1, 0.1, 0.12), Vector3(wx, wy + s * 0.85, BACK + 0.12), WOOD_DARK)
@@ -263,15 +279,10 @@ static func _room_potting_shed(root: Node3D) -> void:
 	plant_pot(root, Vector3(-3.5, 0, 2.6), 1.2, 8)
 
 	# hanging plants + lanterns from the beams
-	for hx in [-2.2, 0.6, 3.0]:
-		var hp := Node3D.new()
-		hp.position = Vector3(hx, H - 0.2, -2.6)
-		root.add_child(hp)
-		cyl(hp, 0.006, 0.006, 0.8, Vector3(0, -0.4, 0), WOOD_DARK, Vector3.ZERO, 4)
-		cyl(hp, 0.2, 0.1, 0.2, Vector3(0, -0.9, 0), TERRACOTTA)
-		for k in 5:
-			var a := k * TAU / 5.0
-			ball(hp, 0.14, Vector3(cos(a) * 0.17, -1.02 - k * 0.07, sin(a) * 0.17), LEAF if k % 2 == 0 else LEAF_DARK, Vector3(0.9, 1.3, 0.9))
+	# rope 1.15 keeps the whole pot inside the camera's view (rim ~70 px below the top edge), and x keeps
+	# them clear of the cast's heads and of the portrait panel on the right
+	for hx in [-0.3, 1.0]:
+		hanging_plant(root, Vector3(hx, H - 0.2, -2.6), 1.15)
 	lantern(root, Vector3(-1.9, 3.0, -1.2), H - 0.2, 1.5)
 	lantern(root, Vector3(1.0, 3.1, 0.2), H - 0.2, 0.9)
 	# a floor lantern + soft fill so faces are never lost in the dark
@@ -308,3 +319,169 @@ static func _bookshelf(root: Node3D, at: Vector3) -> void:
 			x += bw + 0.01
 	candle(g, Vector3(-0.5, 0.06 + 3 * 0.58 + 0.03, 0.05), false)
 	plant_pot(g, Vector3(0.55, 0.06 + 2 * 0.58 + 0.03, 0.0), 0.5, 9)
+
+
+# --- shared pieces for the castle rooms ------------------------------------------------------------------------
+
+## A framed painting on a wall facing +z. The sitter is a dark silhouette with two faintly glowing eyes (the
+## castle's portraits watch you; that is the soft-spooky texture).
+static func portrait_frame(p: Node3D, pos: Vector3, size: Vector2, canvas: Color, eyes := true, collar := Color(0, 0, 0, 0)) -> void:
+	box(p, Vector3(size.x + 0.16, size.y + 0.16, 0.06), pos, Color("8a6a2e"))
+	box(p, Vector3(size.x, size.y, 0.02), pos + Vector3(0, 0, 0.035), canvas)
+	ball(p, size.x * 0.22, pos + Vector3(0, size.y * 0.08, 0.05), canvas.darkened(0.55), Vector3(1, 1.2, 0.15))
+	box(p, Vector3(size.x * 0.7, size.y * 0.3, 0.01), pos + Vector3(0, -size.y * 0.33, 0.05), canvas.darkened(0.55))
+	if collar.a > 0.0:
+		for k in 5:   # a small lace ruff: a row of pale scallops under the chin
+			ball(p, size.x * 0.06, pos + Vector3((k - 2) * size.x * 0.075, -size.y * 0.13, 0.06), collar, Vector3(1, 0.8, 0.3))
+	if eyes:
+		for s in [-1, 1]:
+			ball(p, 0.018, pos + Vector3(s * size.x * 0.07, size.y * 0.11, 0.075), Color("ffe9a0"), Vector3(1, 0.6, 0.4), 1.6)
+
+
+## A tall arched night window in a back wall at z = `wall_z` (the wall must already have a hole there).
+static func night_window(p: Node3D, center: Vector3, w: float, h: float) -> void:
+	var z := center.z
+	box(p, Vector3(w, h, 0.04), Vector3(center.x, center.y, z + 0.02), Color("2e4678"), Vector3.ZERO, 0.8)
+	cyl(p, w * 0.5, w * 0.5, 0.04, Vector3(center.x, center.y + h * 0.5, z + 0.02), Color("2e4678"), Vector3(90, 0, 0), 20, 0.8)
+	ball(p, 0.16, Vector3(center.x + w * 0.2, center.y + h * 0.3, z + 0.06), Color("e8e2b8"), Vector3(1, 1, 0.2), 0.75)
+	for s in [-1, 1]:
+		box(p, Vector3(0.12, h + 0.1, 0.14), Vector3(center.x + s * (w * 0.5 + 0.02), center.y, z + 0.1), WOOD_DARK)
+	box(p, Vector3(0.06, h + w * 0.5, 0.1), Vector3(center.x, center.y + w * 0.25, z + 0.13), WOOD_DARK)
+	for k in 3:
+		box(p, Vector3(w, 0.05, 0.1), Vector3(center.x, center.y - h * 0.5 + (k + 1) * h * 0.25, z + 0.13), WOOD_DARK)
+	box(p, Vector3(w + 0.4, 0.1, 0.4), Vector3(center.x, center.y - h * 0.5 - 0.05, z + 0.22), STONE)
+
+
+# --- the Headmaster's study ------------------------------------------------------------------------------------
+
+static func _room_headmaster_study(root: Node3D) -> void:
+	var W := 4.7
+	var BACK := -4.0
+	var H := 4.4
+	var WALL := Color("4b4458")
+	var STONE_FLOOR := Color("5b524b")
+
+	# floor: flagstones + a rug under the cast
+	box(root, Vector3(W * 2, 0.2, 11), Vector3(0, -0.1, 1.0), STONE_FLOOR)
+	for i in 12:
+		box(root, Vector3(0.03, 0.004, 11), Vector3(-W + 0.4 + i * 0.8, 0.002, 1.0), STONE_FLOOR.darkened(0.25))
+	for i in 12:
+		box(root, Vector3(W * 2, 0.004, 0.03), Vector3(0, 0.002, -3.6 + i * 0.8), STONE_FLOOR.darkened(0.25))
+	box(root, Vector3(3.6, 0.03, 2.4), Vector3(-0.2, 0.015, -0.7), Color("6b2f45"))
+	box(root, Vector3(3.2, 0.035, 2.0), Vector3(-0.2, 0.018, -0.7), Color("c9a24a"))
+	box(root, Vector3(3.0, 0.04, 1.8), Vector3(-0.2, 0.021, -0.7), Color("3d2f5c"))
+
+	# back wall with an arched window hole (CSG), wainscot, pilasters
+	var wx := -0.1
+	var wy := 1.95     # arch top at wy + wh/2 + ww/2 = 3.3: ~55 px below the top edge of the study camera
+	var ww := 1.3
+	var wh := 1.4
+	var wall := CSGBox3D.new()
+	wall.size = Vector3(W * 2, H, 0.3)
+	wall.position = Vector3(0, H * 0.5, BACK)
+	wall.material = mat(WALL)
+	var hole := CSGBox3D.new()
+	hole.operation = CSGShape3D.OPERATION_SUBTRACTION
+	hole.size = Vector3(ww, wh, 0.6)
+	hole.position = Vector3(wx, wy - H * 0.5, 0)
+	wall.add_child(hole)
+	var arch := CSGCylinder3D.new()
+	arch.operation = CSGShape3D.OPERATION_SUBTRACTION
+	arch.radius = ww * 0.5
+	arch.height = 0.6
+	arch.sides = 20
+	arch.rotation_degrees = Vector3(90, 0, 0)
+	arch.position = Vector3(wx, wy + wh * 0.5 - H * 0.5, 0)
+	wall.add_child(arch)
+	root.add_child(wall)
+	night_window(root, Vector3(wx, wy, BACK), ww, wh)
+	box(root, Vector3(W * 2, 1.0, 0.1), Vector3(0, 0.5, BACK + 0.2), WOOD_DARK)
+	box(root, Vector3(W * 2, 0.08, 0.16), Vector3(0, 1.02, BACK + 0.22), Color("8a6a2e"))
+	for x in [-4.2, -1.3, 1.1, 4.2]:
+		box(root, Vector3(0.3, H, 0.2), Vector3(x, H * 0.5, BACK + 0.15), WALL.darkened(0.2))
+	var moon := SpotLight3D.new()
+	moon.position = Vector3(wx, wy + 0.4, BACK + 0.4)
+	moon.rotation_degrees = Vector3(-58, 0, 0)
+	moon.light_color = Color("9db8ff")
+	moon.light_energy = 2.6
+	moon.spot_range = 9.0
+	moon.spot_angle = 34.0
+	root.add_child(moon)
+
+	# side walls
+	for s in [-1, 1]:
+		box(root, Vector3(0.3, H, 11), Vector3(s * (W + 0.15), H * 0.5, 1.0), WALL)
+		box(root, Vector3(0.12, 1.0, 11), Vector3(s * (W - 0.06), 0.5, 1.0), WOOD_DARK)
+	# ceiling beams
+	for i in 6:
+		box(root, Vector3(W * 2, 0.24, 0.22), Vector3(0, H - 0.12, -3.6 + i * 1.7), WOOD_DARK)
+
+	# back-left: a sideboard under the Lady in Lace (kept low so the whole frame stays in view);
+	# back-right: a bookshelf
+	box(root, Vector3(2.0, 1.0, 0.5), Vector3(-2.75, 0.5, BACK + 0.45), WOOD_DARK)
+	box(root, Vector3(2.1, 0.06, 0.56), Vector3(-2.75, 1.03, BACK + 0.45), WOOD)
+	for k in 3:
+		cyl(root, 0.07, 0.08, 0.2 + k * 0.05, Vector3(-3.45 + k * 0.22, 1.16 + k * 0.025, BACK + 0.45), [Color("5d7a6b"), Color("7a3b3b"), Color("3f5f78")][k])
+	candle(root, Vector3(-2.0, 1.06, BACK + 0.45))
+	portrait_frame(root, Vector3(-2.75, 1.95, BACK + 0.2), Vector2(0.75, 0.95), Color("5d4a3a"), true, Color("efe6d6"))
+	_bookshelf(root, Vector3(2.65, 0, BACK + 0.45))
+
+	# the Headmaster's desk (left), chair, and clutter
+	var dx := -2.6
+	var dz := -1.9
+	box(root, Vector3(1.7, 0.1, 0.9), Vector3(dx, 0.84, dz), WOOD)
+	box(root, Vector3(1.6, 0.74, 0.06), Vector3(dx, 0.42, dz + 0.4), WOOD_DARK)
+	for sx in [-0.78, 0.78]:
+		box(root, Vector3(0.12, 0.8, 0.8), Vector3(dx + sx, 0.4, dz), WOOD_DARK)
+	box(root, Vector3(0.6, 1.2, 0.08), Vector3(dx - 0.1, 0.95, dz - 0.75), Color("5a2a3a"))   # chair back
+	box(root, Vector3(0.6, 0.08, 0.55), Vector3(dx - 0.1, 0.5, dz - 0.5), Color("5a2a3a"))
+	for b in [[0.0, Color("7a3b3b")], [0.06, Color("3f5f78")], [0.12, Color("8a6a2e")]]:
+		box(root, Vector3(0.34, 0.06, 0.25), Vector3(dx + 0.5, 0.92 + b[0], dz + 0.05), b[1], Vector3(0, b[0] * 150.0, 0))
+	candle(root, Vector3(dx - 0.6, 0.89, dz + 0.1))
+	cyl(root, 0.05, 0.06, 0.08, Vector3(dx + 0.05, 0.93, dz + 0.2), Color("1d1a26"))          # ink pot
+	box(root, Vector3(0.012, 0.3, 0.012), Vector3(dx + 0.08, 1.06, dz + 0.2), Color("f1e4c8"), Vector3(0, 0, -18))   # quill
+	box(root, Vector3(0.4, 0.005, 0.3), Vector3(dx - 0.15, 0.895, dz + 0.15), Color("efe3c4"), Vector3(0, 8, 0))      # letter
+	# orrery: a brass stand with a glowing sun and two orbiting worlds
+	cyl(root, 0.012, 0.012, 0.32, Vector3(dx + 0.15, 1.05, dz - 0.2), Color("b08a3e"), Vector3.ZERO, 6)
+	ball(root, 0.07, Vector3(dx + 0.15, 1.23, dz - 0.2), Color("ffcf6a"), Vector3.ONE, 1.4)
+	cyl(root, 0.2, 0.2, 0.008, Vector3(dx + 0.15, 1.23, dz - 0.2), Color("b08a3e"), Vector3(0, 0, 8), 24)
+	ball(root, 0.03, Vector3(dx + 0.35, 1.25, dz - 0.2), Color("6a8fd0"))
+	ball(root, 0.025, Vector3(dx - 0.02, 1.22, dz - 0.05), Color("c86a4a"))
+	light(root, Vector3(dx + 0.15, 1.5, dz - 0.2), Color("ffc46a"), 0.8, 3.0)
+
+	# fireplace (left wall, facing +x) with a warm glow
+	var fx := -W + 0.25
+	var fz := -1.0
+	box(root, Vector3(0.5, 1.5, 1.9), Vector3(fx, 0.75, fz), STONE)
+	box(root, Vector3(0.6, 0.12, 2.1), Vector3(fx + 0.05, 1.56, fz), STONE.darkened(0.2))
+	box(root, Vector3(0.1, 0.8, 1.0), Vector3(fx + 0.22, 0.45, fz), Color("1b1416"))
+	for k in 2:   # logs
+		cyl(root, 0.06, 0.06, 0.7, Vector3(fx + 0.32, 0.08 + k * 0.08, fz + k * 0.05), WOOD_DARK, Vector3(90, 0, 0), 8)
+	for k in 4:   # flames: tall thin cones, hot core in front
+		var fp := Vector3(fx + 0.3 + (k % 2) * 0.04, 0.17, fz - 0.24 + k * 0.16)
+		var fh := 0.32 + 0.12 * float(k % 3)
+		cyl(root, 0.0, 0.08, fh, fp + Vector3(0, fh * 0.5, 0), Color("ff7a2a"), Vector3.ZERO, 8, 1.5)
+		cyl(root, 0.0, 0.045, fh * 0.6, fp + Vector3(0.05, fh * 0.3, 0), Color("ffd46a"), Vector3.ZERO, 8, 1.8)
+	light(root, Vector3(fx + 0.7, 0.6, fz), Color("ff9a4a"), 1.6, 5.0)
+	candle(root, Vector3(fx + 0.05, 1.62, fz - 0.6), false)
+	candle(root, Vector3(fx + 0.05, 1.62, fz + 0.6), false)
+	box(root, Vector3(0.18, 0.35, 0.22), Vector3(fx + 0.05, 1.8, fz), Color("2b2433"))         # mantel clock
+	cyl(root, 0.07, 0.07, 0.02, Vector3(fx + 0.15, 1.85, fz), Color("efe3c4"), Vector3(0, 0, 90), 14)
+
+	# grandfather clock (back-left corner, behind the fireplace) and a globe (front-right)
+	box(root, Vector3(0.5, 2.3, 0.4), Vector3(-4.2, 1.15, -3.2), WOOD_DARK)
+	cyl(root, 0.17, 0.17, 0.03, Vector3(-4.2, 1.95, -2.99), Color("efe3c4"), Vector3(90, 0, 0), 16)
+	box(root, Vector3(0.02, 0.12, 0.01), Vector3(-4.2, 1.98, -2.97), Color("1d1a26"), Vector3(0, 0, 160))
+	cyl(root, 0.06, 0.06, 0.02, Vector3(-4.2, 0.9, -2.99), Color("b08a3e"), Vector3(90, 0, 0), 10)
+	cyl(root, 0.03, 0.18, 0.9, Vector3(2.9, 0.45, 0.4), WOOD_DARK, Vector3.ZERO, 10)
+	ball(root, 0.3, Vector3(2.9, 1.2, 0.4), Color("4f7f9a"))
+	cyl(root, 0.33, 0.33, 0.02, Vector3(2.9, 1.2, 0.4), Color("b08a3e"), Vector3(0, 0, 23), 24)
+
+	# floating candles: low enough to stay fully inside the camera's view
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 7:
+		var c := Vector3(-3.4 + i * 1.15, 2.75 + rng.randf_range(-0.15, 0.2), -2.9 + rng.randf_range(-0.3, 0.3))
+		candle(root, c, i % 3 == 0)
+
+	light(root, Vector3(0.0, 2.6, 4.0), Color("ffd9a8"), 0.55, 12.0)
