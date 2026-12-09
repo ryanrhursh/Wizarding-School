@@ -1,7 +1,11 @@
 extends Node3D
 ## Spike scene: builds the room from data, loads the cast, wires camera / UI / conversation.
-## Data-driven: which room and which characters come from data/characters.json -> "scene".
+## Data-driven: data/characters.json -> "scenes" (room, cast, camera, sequence, scene conversations).
+## Which scene: the `--scene=<id>` user arg, else "start_scene".
+## A cast entry is a character id, or {"id", "position", "stage_yaw"} to place that character for this scene only.
 
+var scene_id := ""
+var scene_def: Dictionary = {}
 var actors: Dictionary = {}
 var ui: DialogueUI
 var hud: BondHUD
@@ -10,15 +14,25 @@ var camera: Camera3D
 
 
 func _ready() -> void:
-	var scene_def: Dictionary = GameState.content.get("scene", {})
+	scene_id = String(GameState.content.get("start_scene", ""))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--scene="):
+			scene_id = a.substr(8)
+	scene_def = GameState.content.get("scenes", {}).get(scene_id, {})
+	if scene_def.is_empty():
+		push_error("main: unknown scene '%s'" % scene_id)
 	_build_environment()
 	RoomBuilder.build(self, String(scene_def.get("room", "potting_shed")))
 	_build_camera(scene_def.get("camera", {}))
 
-	for id: String in scene_def.get("cast", []):
+	for entry: Variant in scene_def.get("cast", []):
+		var def := GameState.character(String(entry.get("id")) if entry is Dictionary else String(entry)).duplicate(true)
+		if entry is Dictionary:
+			def.merge(entry, true)   # per-scene placement overrides
+		var id := String(def.get("id"))
 		var a := CharacterActor.new()
 		add_child(a)
-		a.setup(GameState.character(id))
+		a.setup(def)
 		actors[id] = a
 		print("CAST ", id, " ", a.report)
 
@@ -31,6 +45,7 @@ func _ready() -> void:
 	conversation = Conversation.new()
 	conversation.ui = ui
 	conversation.actors = actors
+	conversation.scene_conversations = scene_def.get("conversations", {})
 	add_child(conversation)
 
 	var args := OS.get_cmdline_user_args()
@@ -41,13 +56,14 @@ func _ready() -> void:
 			cap.args = args
 			add_child(cap)
 			return
-	_loop_conversations(scene_def.get("cast", []))
+	_loop_conversations(scene_def.get("sequence", actors.keys()))
 
 
-## Plays each cast member's conversation; after it ends, offers to talk again (so the heart marker can be seen).
-func _loop_conversations(cast: Array) -> void:
+## Plays the scene's sequence (character ids or scene conversation ids); then offers to talk again
+## (so the heart marker can be seen).
+func _loop_conversations(sequence: Array) -> void:
 	while true:
-		for id: String in cast:
+		for id: String in sequence:
 			await conversation.run(id)
 		ui.clear_all()
 		ui.show_line("", "(That's the end of the visit. Press Space to talk again.)", "neutral", {})
